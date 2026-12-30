@@ -15,6 +15,8 @@ If you received an invitation, follow any additional instructions in that email.
 
 ## Run the service
 
+The deployed browser is https://vouch-night-handover-joshua.onrender.com and the API is `POST https://vouch-night-handover-joshua.onrender.com/handover`. Free-instance cold starts can require waiting and retrying.
+
 Use Node.js 24. The app has no runtime API credentials or database requirements.
 
 ```sh
@@ -47,5 +49,12 @@ Tests exercise the compiled application through Vitest's native module runner. B
 ## Deploy
 
 `render.yaml` describes one free Node web service. Build with `npm ci && npm run build`, start with `npm start`, and use `/health` for readiness. The server respects `PORT` and binds to `0.0.0.0`. Build tooling must be installed during the build. No persistent disk is used. A public-repository Render service requires manual deployment when the source changes. Live verification and remaining limitations are recorded in DECISIONS.md.
+
+Generate a request from the provided assessment fixtures, then call the deployed API with a cold-start allowance.
+
+```sh
+node scripts/sample-request.mjs 2026-05-30 > request.json
+curl --fail-with-body --max-time 90 -X POST https://vouch-night-handover-joshua.onrender.com/handover -H "Content-Type: application/json" --data-binary @request.json
+```
 
 Semantic rules cover selected English and Chinese operational patterns. Unknown content remains quoted and flagged for human review. Review flags require operator attention, and incomplete interpretation must never be read as an all-clear. See DECISIONS.md for qualification scope and the conditional model decision.

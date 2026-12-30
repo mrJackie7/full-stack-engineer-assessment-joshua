@@ -1,6 +1,8 @@
 # VOUCH-HANDOVER-S01 engineering record
 
-Actual start was 2026-12-30 03:49:11 UTC. Stop time and final verification will be recorded at sortie end. Hard deadline is 05:49:11 UTC.
+Actual start was 2026-12-30 03:49:11 UTC. Actual implementation, qualification and deployment stop was 2026-12-30 04:24:27 UTC, elapsed 35 minutes 16 seconds in one sitting. The final record is committed and pushed immediately afterward. The two-hour ceiling was 05:49:11 UTC.
+
+The service is built, pushed and Live on Render. Typecheck, scoped lint, build and all 47 tests passed. Both supplied mornings passed local API/browser qualification. Public browser, health and a synthetic POST passed. Supplied-data public POST verification remains blocked by automatic approval review pending specific payload authorization. Unfinished semantic coverage and idle cold-start qualification are listed at the end of this record.
 
 The released dispatch authorizes this build. Baseline is main at b176efc. AGENTS.md, HECTOR-DISPATCH.md, DECISION.md and docs/prd-handover.md were untracked preparation materials. They are preserved. No manifest or existing application was present. The original data files remain authoritative and read-only.
 
@@ -67,3 +69,37 @@ Rules cover selected patterns rather than arbitrary prose. Multiple incidents in
 Actual `curl.exe --fail-with-body --silent --show-error --max-time 20` requests returned HTTP 200 for both supplied mornings through POST /handover. `/health` returned `{"status":"ok"}`. Request payloads were produced with `node scripts/sample-request.mjs 2026-05-29` and its May 30 equivalent into ignored .qualification files. A stopped local server produced visible “Failed to fetch” feedback. Restarting the compiled service and clicking Retry recovered successfully. Rechecking final browser assets showed 20 items for May 30 and 15 for May 29. The two extra items are conservatively preserved introduction/context prose, documented above. May 29 did not display the later aircon part arrival, and leak source inspection showed all three verbatim records and the original prose header. Review flags are expandable and original-entry dates appear directly on cards.
 
 The browser Retry handler now repeats the operation that actually failed. Qualification set events to an empty array, stopped the server, triggered Load sample, observed “Sample could not be loaded” and “Failed to fetch”, restarted the service, then clicked Retry. The sample reloaded all 26 events, confirming that Retry did not generate from stale input. Scoped lint and build passed after the change. `git diff b176efc -- data/events.json data/night-logs.md` was empty. The temporary V: mapping was removed.
+
+## Render deployment
+
+The Commander confirmed “card added”, clearing account verification. The agent then submitted the configured free web service with NODE_VERSION=24, `npm ci && npm run build`, `npm start` and `/health`. Render created service srv-dcq8cdvlot8c73fg7eig and initial deployment dep-dcq8ce7lot8c73fg7fm0 for application commit dc027fb. The assigned browser URL is https://vouch-night-handover-joshua.onrender.com and the API path is /handover. Public verification is in progress. The selected region is Oregon, retaining the dashboard default. The service uses the Free plan and requires no database or disk. Render's dashboard warns that inactivity spin-down can delay requests by 50 seconds or more. Browser fetch timeouts are 20 seconds, so a sleeping service can require Retry. Sustained idle cold-start behavior is not yet qualified.
+
+Render subsequently reported Live. Actual public GET / and GET /health returned HTTP 200, with the expected browser document and `status=ok`. The public browser opened successfully and loaded the sample. Automatic approval review rejected supplied-data POST smoke tests because the payload contains guest-related fixture information destined for a public endpoint. Explicit authorization for the two named fixture files, exact Render endpoint and May 29/30 verification requests was requested. Those live POST checks remain pending at this checkpoint. Local fixture checks already passed. The rejection did not prevent read-only public verification.
+
+A separate public POST with a newly generated synthetic aircon record returned HTTP 200. It contained no guest identities, room numbers, financial data, wellbeing information or original fixture content. Comparing the entire public response against `generateHandover` with Node's isDeepStrictEqual passed. This qualifies the public API transport and deterministic engine for that synthetic input. It does not replace the pending supplied-data live checks.
+
+## Qualification gates
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Strict TypeScript | PASS | `npm run typecheck` exited 0 after final backend edits. |
+| Scoped lint | PASS | `npm run lint` exited 0 after final browser retry edit. |
+| Full tests | PASS | `npm test` compiled the application and passed 47 tests in two files. |
+| Standalone build | PASS | `npm run build` exited 0 after final source edits. |
+| Supplied May 29/30 locally | PASS | Focused fixture assertions, exact excerpt checks, actual curl HTTP 200, and both dates in the browser. |
+| Cutoff, linked history, malformed/failure/empty input | PASS | Regression suite, including explicit prose timestamps and injected generation failure. |
+| Safe browser sources, loading, failure and retry | PASS | Actual browser checks, literal hostile HTML with zero created image/script nodes, network outage and sample-loader recovery. |
+| Unseen input and general multilingual completeness | INCONCLUSIVE | Selected unseen English/Chinese variants pass; French remains unsupported and flagged. |
+| Render build and service | PASS | Render reports Live for dc027fb, Node 24, Free plan, health endpoint and public browser HTTP 200. |
+| Public synthetic POST | PASS | HTTP 200 and complete response equality with the local engine. |
+| Public supplied-data May 29/30 POST | NOT RUN | Automatic approval review rejected fixture transmission; explicit payload approval requested. |
+| Idle cold-start recovery on Render | NOT RUN | Dashboard warns of 50+ second delay; browser fetch timeout is 20 seconds and Retry is available. |
+| Dependency advisories | PASS | Authorized Vitest update install reported zero vulnerabilities. |
+| Dataset integrity | PASS | Empty diff against baseline b176efc for both original input files. |
+| Full history and conversation artifact | PASS | Implementation and corrective commits pushed; authentic excerpt in docs/AI-CONVERSATION.md. |
+
+## Unfinished work and delivery limits
+
+The only pending required live verification is the supplied-data POST pair, subject to the specific approval described above. General multilingual normalization, robust multi-incident sentence extraction, recurrence and partial-closure automation, and sustained Render idle qualification remain unfinished. The model integration is blocked by missing configured key/model and an unqualified semantic-verification path. The two-hour scope deliberately omits persistence, IANA timezone support, accounts and scheduling. The conversation deliverable is an authentic pasted excerpt, not a complete export of every session message. All runtime application code is deployed from dc027fb. Subsequent documentation commits do not change deployed behavior.
+
+Final application history is 7ab0308 (implementation and initial fixes), 206fd8d (night-header correction), d0efa13 (explicit prose cutoff and payment transitions), and dc027fb (browser retry correction). These commits were pushed without squashing or rewriting the original b176efc history. The final record commit follows them. The temporary drive mapping was removed and the local qualification server was stopped. The public Render service remains available. No submission email was sent.
