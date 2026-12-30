@@ -55,6 +55,23 @@ describe('supplied mornings independently checked against original evidence', ()
 });
 
 describe('temporal envelope and incident identity', () => {
+  it('excludes explicitly timestamped prose after cutoff even within a dated shift', () => {
+    const output = generateHandover({ ...base, proseText: '## Morning 2026-05-30\n\n- [2026-05-30T08:00:00+08:00] Room 721 safe locked.' });
+    expect(output.items).toHaveLength(0);
+    expect(output.sources['prose:1']).toBeUndefined();
+    expect(output.coverage[0]?.disposition).toBe('excluded');
+  });
+  it('uses an explicit prose timestamp when its header is undated', () => {
+    const output = generateHandover({ ...base, proseText: '[2026-05-30T07:00:00+08:00] Room 721 safe locked with passport inside.' });
+    expect(output.items[0]?.state).toBe('new_tonight');
+    expect(output.sources['prose:1']?.timestamp).toBe('2026-05-30T07:00:00+08:00');
+  });
+  it('flags uncertain interleaving of structured and untimed prose updates', () => {
+    const output = generateHandover({ ...base, events: [event()], proseText: '## Morning 2026-05-30\n\nRoom 401 aircon fixed and resolved.' });
+    expect(output.items[0]).toMatchObject({ state: 'new_tonight', priority: 'pending', reviewRequired: true });
+    expect(output.coverage.find(entry => entry.ref === 'prose:1')?.disposition).toBe('ambiguous');
+    expect(output.warnings.join()).toContain('Exact order');
+  });
   it('night-only dated headers refer to the following morning', () => {
     const output = generateHandover({ ...base, proseText: '## Night of 2026-05-30\n\nRoom 721 aircon failed.' });
     expect(output.items).toHaveLength(0);
@@ -92,6 +109,18 @@ describe('temporal envelope and incident identity', () => {
     const output = generateHandover({ ...base, events: [event({ description: 'No-show fee NOT yet charged. Morning team to decide.', type: 'no_show' })] });
     expect(output.items[0]?.state).toBe('new_tonight');
     expect(output.items[0]?.priority).toBe('pending');
+  });
+  it('reconciles explicit later deposit collection', () => {
+    const output = generateHandover({ ...base, events: [
+      event({ id: 'old', timestamp: '2026-05-28T01:00:00+08:00', type: 'deposit_issue', description: 'Card declined. No deposit collected.' }),
+      event({ id: 'collected', type: 'deposit_issue', description: 'Deposit collected on card.', status: 'resolved' }),
+    ] });
+    expect(output.items[0]).toMatchObject({ category: 'deposit collection', state: 'newly_resolved', priority: 'fyi', refs: ['event:old', 'event:collected'] });
+  });
+  it('holds a proposed damage charge open despite a conflicting resolved field', () => {
+    const output = generateHandover({ ...base, events: [event({ type: 'damage_report', description: 'Damage fee proposed. No manager approval on record.', status: 'resolved' })] });
+    expect(output.items[0]?.state).toBe('new_tonight');
+    expect(output.warnings.join()).toContain('Resolved status conflicts');
   });
 });
 

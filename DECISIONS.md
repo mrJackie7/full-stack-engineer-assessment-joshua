@@ -53,3 +53,11 @@ After implementation commit 7ab0308, code review found that a lone ISO date in a
 ## Concrete deployment blocker
 
 Submitting the configured $0/month Free service opened Render's Add Card dialog. It states that card verification requires a temporary $1 authorization. The Commander chose to complete verification manually in the existing Chrome window. No card data has been entered by the agent. Service creation/public endpoint verification remains pending until that account gate clears.
+
+## Additional qualified edge cases
+
+The suite now passes 47 tests. Additional checks cover explicit prose timestamps after cutoff and at exactly 07:00, unknown headers with supplied timestamps, uncertain structured/prose interleaving, an explicitly collected later deposit, and conflicting resolved status on an unapproved damage proposal. Chronology warnings update coverage to ambiguous and preserve follow-up priority. `npm run typecheck` and `npm run lint` also passed after these edits. Render's blueprint pins Node 24, matching local qualification. The handwritten deployment form must use an equivalent runtime.
+
+## Remaining semantic limits
+
+Rules cover selected patterns rather than arbitrary prose. Multiple incidents inside one paragraph may be grouped under one leading category. Unknown prose, including document introduction/greeting chunks, remains visible as review items, which adds noise. Incident identity across recurrences, same-room same-category equipment, room reuse without guest identity, financial follow-on links and partial reporting closures remains conservative and needs broader qualification. An explicit multi-room reporting completion is held for review rather than automatically closing every backlog entry. Loose clock times embedded in prose and complex relative-date wording are retained in the original text; only explicit leading offset timestamps and supported dated headers establish deterministic placement. Headers omitting a year use a disclosed contextual inference. No claim of arbitrary-language semantic completeness is made.

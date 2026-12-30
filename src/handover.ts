@@ -74,13 +74,13 @@ function reconcile(input: HandoverRequest): Handover {
   }
   proseChunks(input).forEach((chunk, index) => {
     const ref = `prose:${index + 1}`;
-    const earliest = chunk.morning ? Date.parse(`${previousDate(chunk.morning)}T23:00:00${input.hotel.timezone}`) : Number.NEGATIVE_INFINITY;
-    const latest = chunk.morning ? Date.parse(`${chunk.morning}T07:00:00${input.hotel.timezone}`) : Number.POSITIVE_INFINITY;
+    const earliest = chunk.timestamp ? Date.parse(chunk.timestamp) : chunk.morning ? Date.parse(`${previousDate(chunk.morning)}T23:00:00${input.hotel.timezone}`) : Number.NEGATIVE_INFINITY;
+    const latest = chunk.timestamp ? Date.parse(chunk.timestamp) : chunk.morning ? Date.parse(`${chunk.morning}T07:00:00${input.hotel.timezone}`) : Number.POSITIVE_INFINITY;
     if (chunk.inferredYear && earliest <= cutoff && !yearContexts.has(chunk.context)) {
       warnings.add(`[${ref}] Prose header omits a year. Year was taken from the unique event year or requested year. Confirm the original context.`);
       yearContexts.add(chunk.context);
     }
-    ingest(ref, { text: chunk.text, origin: 'prose', context: chunk.context }, earliest, latest, !chunk.morning);
+    ingest(ref, { text: chunk.text, origin: 'prose', context: chunk.context, ...(chunk.timestamp ? { timestamp: chunk.timestamp } : {}) }, earliest, latest, !chunk.morning && !chunk.timestamp);
   });
 
   records.sort((a, b) => a.latest - b.latest || a.earliest - b.earliest || a.ref.localeCompare(b.ref, 'en', { numeric: true }));
@@ -93,6 +93,7 @@ function reconcile(input: HandoverRequest): Handover {
       if (prior && record.earliest < prior.latest && record.ref.startsWith('prose:') !== prior.ref.startsWith('prose:')) {
         warnings.add(`[${record.ref}, ${prior.ref}] Exact order within the prose shift is unknown. Review potentially overlapping updates.`);
         record.meaning.closed = false;
+        record.meaning.priority = prior.meaning.priority === 'act' ? 'act' : 'pending';
         record.meaning.review.push('Overlapping evidence has uncertain chronological order.');
       }
       if (prior?.meaning.closed && !record.meaning.closed) warnings.add(`[${prior.ref}, ${record.ref}] Active evidence follows an earlier closure. Confirm whether this is a recurrence or contradiction.`);
@@ -108,6 +109,14 @@ function reconcile(input: HandoverRequest): Handover {
         threads.set(record.ref, { records: [record] });
       } else thread.records.push(record);
     } else threads.set(key, { records: [record] });
+  }
+
+  for (const record of records) {
+    const entry = coverage.find(entry => entry.ref === record.ref);
+    if (entry && record.meaning.review.length && entry.disposition !== 'unsupported') {
+      entry.disposition = 'ambiguous';
+      entry.reason = record.meaning.review.join(' ');
+    }
   }
 
   const items: Item[] = [];

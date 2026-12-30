@@ -1,4 +1,4 @@
-import { validDate } from './contracts.js';
+import { validDate, validTimestamp } from './contracts.js';
 import type { HandoverRequest } from './contracts.js';
 
 export interface ProseChunk {
@@ -6,6 +6,7 @@ export interface ProseChunk {
   context: string;
   morning: string | null;
   inferredYear: boolean;
+  timestamp?: string;
 }
 
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -48,7 +49,10 @@ export function proseChunks(input: HandoverRequest): ProseChunk[] {
   let paragraph: string[] = [];
   const flush = () => {
     const text = paragraph.join('\n');
-    if (text.trim()) chunks.push({ text, context, ...date });
+    if (text.trim()) {
+      const timestamp = /^\s*(?:[-*]\s*)?\[?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))\]?\s/.exec(text)?.[1];
+      chunks.push({ text, context, ...date, ...(timestamp && validTimestamp(timestamp) ? { timestamp } : {}) });
+    }
     paragraph = [];
   };
   for (const line of input.proseText.split('\n')) {

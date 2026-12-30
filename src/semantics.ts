@@ -25,7 +25,7 @@ export function interpret(text: string, event?: Event): Meaning {
   else if (/damage|cracked|damage_report/i.test(`${text} ${event?.type ?? ''}`)) category = 'damage charge';
   else if (/waiv.*deposit|deposit.*waiv/i.test(text)) category = 'deposit waiver';
   else if (/refund|invoice|退还|退款/iu.test(text)) category = 'refund or invoice';
-  else if (/deposit|押金/iu.test(text) && /declin|never|no deposit|not settled|not collected|未收|没.*收|没有.*押金/iu.test(text)) category = 'deposit collection';
+  else if (event?.type === 'deposit_issue' || (/deposit|押金/iu.test(text) && /declin|never|no deposit|not settled|not collected|collected|settled|未收|没.*收|没有.*押金|已收/iu.test(text))) category = 'deposit collection';
   else if (/name.*(?:match|passport)|confirm with OTA/i.test(text)) category = 'booking identity';
   else if (/door ajar|not slept|no luggage|vacan|无人|退房.*记录/iu.test(text)) category = 'occupancy reconciliation';
   else if (/wifi|wi-fi|无线网/iu.test(text)) category = 'wifi';
@@ -40,11 +40,11 @@ export function interpret(text: string, event?: Event): Meaning {
   if (injection) category = 'untrusted guest instructions';
 
   const assumption = /assum|looks like|in case|couldn't catch|could not verify|unclear|可能|以为/iu.test(text);
-  const negation = /not (?:yet )?(?:fixed|resolved|settled|collected|charged|repaired)|never|still (?:not|need|no|open)|unresolved|remains OUT OF ORDER|没有|未解决|没.*收/iu.test(text);
-  const closure = /\bresolved\b|\bfixed\b|noise stopped|area mopped and dry|已经.*收.*费用|已.*(?:修好|解决|收取)|(?:charge|fee|payment).*(?:collected|applied|settled)|\bcharged\b|\bsettle\s*了/iu.test(text);
+  const negation = /not (?:yet )?(?:fixed|resolved|settled|collected|charged|repaired|scanned|submitted|approved)|never|still (?:not|need|no|open)|unresolved|remains OUT OF ORDER|没有|未解决|没.*收/iu.test(text);
+  const closure = /\bresolved\b|\bfixed\b|noise stopped|area mopped and dry|已经.*收.*费用|已.*(?:修好|解决|收取)|(?:charge|fee|payment|deposit).*(?:collected|applied|settled)|\bcharged\b|\bsettle\s*了/iu.test(text);
   let closed = event?.status === 'resolved' || closure;
   if (!event && category === 'arrival' && /all fine|smooth|deposit taken/i.test(text)) closed = true;
-  const conditionalClosure = /(?:will|to be|scheduled|should be|might be|may be|cannot confirm|can't confirm|not confirmed).*(?:fix|resolv|repair|settle|charg)/iu.test(text);
+  const conditionalClosure = /(?:will|to be|scheduled|should be|might be|may be|cannot confirm|can't confirm|not confirmed).*(?:fix|resolv|repair|settle|charg)|propos(?:e|es|ed|ing) (?:to )?charg|no manager approval/iu.test(text);
   if (negation || assumption || injection || conditionalClosure) closed = false;
   if (conditionalClosure) review.push('A planned or unconfirmed outcome does not establish completion.');
   if (event?.status === 'resolved' && (negation || assumption || conditionalClosure)) review.push('Resolved status conflicts with incomplete or uncertain wording. Confirm the actual outcome.');
