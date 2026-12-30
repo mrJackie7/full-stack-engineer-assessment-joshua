@@ -5,6 +5,7 @@ const results = document.getElementById('results');
 const warningsList = document.getElementById('warnings');
 const dateInput = document.getElementById('morning-date');
 let busy = false;
+let retryAction = loadSample;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -76,6 +77,7 @@ function render(data) {
 
 async function generate() {
   if (busy) return;
+  retryAction = generate;
   errorBox.hidden = true;
   results.replaceChildren();
   document.getElementById('warnings-section').hidden = true;
@@ -100,6 +102,7 @@ async function generate() {
 
 async function loadSample() {
   if (busy) return;
+  retryAction = loadSample;
   errorBox.hidden = true;
   setBusy(true, 'Loading sample input…');
   try {
@@ -120,5 +123,5 @@ async function loadSample() {
 
 form.addEventListener('submit', event => { event.preventDefault(); generate(); });
 document.getElementById('load-sample').addEventListener('click', loadSample);
-document.getElementById('retry').addEventListener('click', () => document.getElementById('hotel-id').value ? generate() : loadSample());
+document.getElementById('retry').addEventListener('click', () => retryAction());
 loadSample();
