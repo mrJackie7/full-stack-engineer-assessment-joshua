@@ -294,3 +294,13 @@ Commander:
 This later instruction authorizes pushing the corrective work and documentation, superseding the earlier no-push boundary. The separate no-redeployment restriction remains in effect. Hector selected review branch `c01-corrective-qualification` to publish the corrective commit and conversation/qualification records without updating the deployed main branch. The local custom Markdown fixture and `.codex/` skills are excluded.
 
 Time check at **2026-12-30 09:20:19 UTC**: C01's recorded start was 08:13:53.734 UTC and stop was 08:29:33.712 UTC (15 minutes 39 seconds). That left approximately 24 minutes 20 seconds unused at stop. A continuous 40-minute deadline would have been 08:53:53.734 UTC, already passed at this check; there is no active remaining timer. Subsequent manual testing and documentation were outside the stopped C01 window. Push completion is verified separately and reported in chat; this paragraph records the authorized intent, not advance evidence of success.
+
+### Explicit publication clarification
+
+Automatic approval review rejected the initial push because conversation/qualification records could disclose guest-related incident context. Hector completed local documentation commit `159d0c9` without transmission and asked for explicit approval to publish both commits to `https://github.com/mrJackie7/full-stack-engineer-assessment-joshua`, branch `c01-corrective-qualification`.
+
+Commander:
+
+> only .codex is not allowed to push
+
+Hector interpreted this response as authorization to publish the corrective work, conversation/QA records and the current Commander-authored `data/my-log-shift.md` to that named repository/review branch, with `.codex/` excluded. This supersedes the earlier custom-fixture exclusion for this push. The latest custom file was read as data and left unchanged; no new semantic test or verification claim was inferred from its edits. `.codex/` was added to .gitignore while preserving its local contents. No update to the deployed main branch, redeployment or submission was authorized by this clarification.
