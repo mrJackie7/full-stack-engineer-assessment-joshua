@@ -1,0 +1,30 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172d38; background: #f2f5f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1050px; margin: 0 auto; padding: 36px 24px 72px; }
+header { border-bottom: 2px solid #294e59; margin-bottom: 24px; padding-bottom: 16px; }
+h1 { font-size: 2.2rem; margin: 4px 0; }
+h2 { font-size: 1.3rem; }
+h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; font-weight: 700; }
+.controls { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+label { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 160px; font-size: .9rem; font-weight: 600; }
+input, textarea, button { font: inherit; border-radius: 5px; padding: 10px 12px; border: 1px solid #80999e; }
+textarea { width: 100%; margin-bottom: 14px; font-family: ui-monospace, monospace; font-weight: 400; font-size: .85rem; }
+button { background: #1c515d; color: white; cursor: pointer; min-height: 43px; font-weight: 600; }
+button.secondary { background: white; color: #1c515d; }
+button:disabled { opacity: .6; cursor: wait; }
+summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+article { background: white; padding: 20px; border: 1px solid #cedad9; border-left: 4px solid #6d9295; border-radius: 5px; margin: 12px 0; }
+.act article { border-left-color: #b64a2c; }
+.pending article { border-left-color: #a77b14; }
+.state { color: #4b666d; font-size: .85rem; text-transform: capitalize; }
+.item-text, blockquote, #error-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.source { background: #f3f6f6; padding: 10px 15px; margin: 10px 0; }
+blockquote { margin: 10px 0; }
+.source-context { font-size: .8rem; color: #526a72; }
+#warnings-section, #error { background: #fff4de; border: 1px solid #e0ba73; padding: 12px 20px; margin: 20px 0; border-radius: 5px; }
+li { margin: 10px 0; overflow-wrap: anywhere; }
+#status { min-height: 24px; }
+input:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid #52a7bd; outline-offset: 2px; }
+@media (max-width: 550px) { main { padding: 20px 14px; } .controls { align-items: stretch; } .controls button { flex: 1; } }

@@ -12,3 +12,40 @@ The sample inputs are:
 
 Send the deliverables listed in the brief to **hr@vouch-technologies.com**.
 If you received an invitation, follow any additional instructions in that email.
+
+## Run the service
+
+Use Node.js 24. The app has no runtime API credentials or database requirements.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open http://localhost:3000. Load the sample, choose a morning, and generate. Input can be replaced in the expandable editor. Each item exposes its original evidence. Dates and relative wording retain their original source context. The API accepts the same complete request on every call.
+
+```sh
+node scripts/sample-request.mjs 2026-05-30 > request.json
+curl --fail-with-body -X POST http://localhost:3000/handover -H "Content-Type: application/json" --data-binary @request.json
+```
+
+On Windows PowerShell, use `curl.exe`. Run `npm run dev` to build and restart when generated server files change. Rebuild TypeScript after edits.
+
+## Verify
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx vitest run tests/handover.test.ts tests/api.test.ts
+```
+
+Tests exercise the compiled application through Vitest's native module runner. Build before running a targeted test directly. This avoids Vite's module-import failure on the existing Windows path containing `#`. Local HTTP integration tests need loopback access. The dependency-free lint checks explicit TypeScript `any` and assertions, unsafe browser rendering APIs, and browser JavaScript syntax. It is deliberately scoped, and typecheck supplies the compiler checks.
+
+## Deploy
+
+`render.yaml` describes one free Node web service. Build with `npm ci && npm run build`, start with `npm start`, and use `/health` for readiness. The server respects `PORT` and binds to `0.0.0.0`. Build tooling must be installed during the build. No persistent disk is used. A public-repository Render service requires manual deployment when the source changes. Live verification and remaining limitations are recorded in DECISIONS.md.
+
+Semantic rules cover selected English and Chinese operational patterns. Unknown content remains quoted and flagged for human review. Review flags require operator attention, and incomplete interpretation must never be read as an all-clear. See DECISIONS.md for qualification scope and the conditional model decision.

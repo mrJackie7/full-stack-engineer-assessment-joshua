@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning handover</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">Front desk operations</p><h1>Morning handover</h1><p>Review the priorities and their original evidence before acting.</p></header>
+    <form id="handover-form">
+      <div class="controls">
+        <label>Hotel <input id="hotel-name" required></label>
+        <label>Morning <input id="morning-date" type="date" required></label>
+        <button id="generate" type="submit">Generate handover</button>
+        <button id="load-sample" type="button" class="secondary">Load sample</button>
+      </div>
+      <details id="input-details"><summary>Review or replace input</summary>
+        <div class="controls"><label>Hotel ID <input id="hotel-id" required></label><label>UTC offset <input id="timezone" required placeholder="+08:00"></label></div>
+        <label>Structured events (JSON array)<textarea id="events" rows="8" spellcheck="false"></textarea></label>
+        <label>Night log<textarea id="prose" rows="10" spellcheck="false"></textarea></label>
+      </details>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="error" role="alert" hidden><p id="error-text"></p><button id="retry" type="button">Retry</button></div>
+    <details id="warnings-section" hidden><summary id="warnings-title">Review flags</summary><ul id="warnings"></ul></details>
+    <section id="results" aria-label="Handover items"></section>
+    <details id="coverage-details" hidden><summary>Input coverage</summary><ul id="coverage"></ul></details>
+  </main>
+</body>
+</html>

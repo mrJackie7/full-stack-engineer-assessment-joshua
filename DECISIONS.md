@@ -1,0 +1,47 @@
+# VOUCH-HANDOVER-S01 engineering record
+
+Actual start was 2026-12-30 03:49:11 UTC. Stop time and final verification will be recorded at sortie end. Hard deadline is 05:49:11 UTC.
+
+The released dispatch authorizes this build. Baseline is main at b176efc. AGENTS.md, HECTOR-DISPATCH.md, DECISION.md and docs/prd-handover.md were untracked preparation materials. They are preserved. No manifest or existing application was present. The original data files remain authoritative and read-only.
+
+## Initial semantic qualification risks
+
+The Chinese prose contains an explicit no-show collection and a separate safe-lockout problem. The prose vacancy observation contradicts an in-house record without proving checkout. A later no-show dispute is a follow-on issue. Scanner restoration does not close the passport backlog. A guest note contains hostile instructions. Relative departure wording must remain anchored to the original entry. General rules must preserve unsupported evidence with warnings and avoid room/date-specific answers.
+
+Deterministic normalization will retain exact excerpts and compose output from quotes with separate metadata. Unknown language or meaning must remain visible for review. Runtime OpenRouter integration remains conditional on qualification evidence and available authorized credentials. Deployment access is being checked.
+
+## Implementation and first qualification
+
+Built Express 5 + Zod validation, fixed-offset calendar/timestamp validation, inclusive cutoff, stateless issue history, namespaced evidence references, exact excerpts, deterministic priorities/states, coverage dispositions, structured request/generation/failure logging, safe browser source inspection, editable input, date selection, loading and retry. The original fixture files are served through a validated sample endpoint. Request bodies are bounded at 2 MB. Source text is rendered with textContent. Browser CSP further restricts executable content.
+
+First targeted qualification passed 35 tests using `npm run build` then `npx vitest run tests/handover.test.ts tests/api.test.ts`. The HTTP tests initially failed with sandbox EACCES on loopback and passed with authorized loopback access. Typecheck and scoped lint passed. Initial Vitest 3 installation reported three advisories. Updating the authorized Vitest dependency to 5.1.2 produced an install audit of zero vulnerabilities.
+
+The existing Windows path contains `#`. Vite's default runner failed before collecting tests. A temporary V: mapping did not resolve the loader problem. Vitest's native module runner against compiled application code fixed the failure. No repository relocation is required. The temporary mapping will be removed at sortie end.
+
+Browser qualification observed successful May 29 and May 30 outputs, a disabled Generate button and loading message during generation, a three-source leak history including its original prose header, malformed JSON error feedback, and successful Retry after correction. A literal img/onerror and script payload appeared verbatim in item and source text, created zero image/script elements in results, and opened no dialog. Later edits require final requalification.
+
+## AI verification and genuine surprise
+
+AI generated the parser and tests. Independently comparing the output against the original prose revealed that case-sensitive room extraction split maintenance history and that “NOT yet charged” could trigger a closure cue. The sample test also caught a missing occupancy room from “noticed 205”. The parser was corrected with general case-insensitive entity and negative-closure rules. The targeted command above then passed all 35 tests. The corrective code will be retained in commit history. Further negative/conditional cases are being qualified.
+
+The genuine surprise was an infrastructure issue. A valid Windows repository path containing `#` caused Vitest's default runner to report missing test modules. A native runner was enough to test the actual compiled service without moving the repository.
+
+## Conditional semantic fallback
+
+The unseen French lock-failure test demonstrates an operationally material semantic gap. The deterministic baseline preserves it as unsupported with exact evidence and a warning, but cannot reliably assign the incident category or urgency. OpenRouter is not integrated because no configured OPENROUTER key/model is available and a qualified evidence-validation integration has not been established. This is an explicit blocker to arbitrary-language normalization. No guest data was sent to a model. The default service remains credential-independent. An authorized key/model and data authorization would be needed before that integration can proceed.
+
+## Reconciliation and grounding tradeoffs
+
+Issue keys combine incident category and supported room/location. Different incident categories remain distinct in the same room. Explicitly different guest identities prevent merging. Charge disputes link to earlier no-show collection evidence, and occupancy observations link to arrival evidence. Global passport reporting preserves the quoted earlier backlog entries and does not automatically close a multi-room backlog on one completion. Routine resolved arrivals are excluded from later mornings. Conditional repair plans and unverified assumptions cannot establish completion. Unknown chronology remains visible and cannot close a dated issue. Prose document order is preserved within its dated shift, with overlapping structured/prose chronology flagged.
+
+Facts are displayed as exact evidence quotes. Metadata is derived from validated fields or bounded patterns. The grounding guard verifies refs, latest displayed evidence and cutoff eligibility. This checks structural traceability and quote fidelity. It does not prove arbitrary natural-language entailment or full semantic extraction. Unsupported material stays visible with human-review warnings. Header year inference is disclosed. IANA timezone support, persistence, auth, batch scheduling and a general multilingual model pipeline are deferred within the agreed scope.
+
+## Hours 3–6
+
+Hour 3 would qualify additional multilingual, negated, conditional and multi-incident prose with an independently labelled corpus. Hour 4 would integrate an authorized bounded semantic normalizer and adversarial claim checks if credentials and data authorization are available. Hour 5 would improve explicit incident identity, partial closures, recurrence and uncertain within-shift chronology. Hour 6 would exercise operational load, API limits, deployment recovery and accessibility with a broader regression set.
+
+## Deployment progress and pending gates
+
+An authenticated Render dashboard is available. The public repository has been selected, Node configured, build/start commands set, and the $0/month Free plan verified. An initial automated review rejected selecting Free because the form still displayed its default paid selection. A fresh screenshot identified the actual $0 control, and selecting it was accepted. No paid resource was deployed. Source push, live deployment, final tests/build, conversation excerpt and final start/stop record remain pending at this checkpoint.
+
+The next qualification passed 40 tests with `npm test`, including new regressions for incidents embedded in greetings/blockquotes, conditional/negative closure wording and partial passport completion. An authentic pasted conversation excerpt is in docs/AI-CONVERSATION.md. The browser now places review flags in an expandable summary and shows each item's original entry context directly, so priorities appear first and relative dates retain visible provenance. Deployment and final requalification remain pending.

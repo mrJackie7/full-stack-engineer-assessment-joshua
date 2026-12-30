@@ -1,0 +1,60 @@
+import { validDate } from './contracts.js';
+import type { HandoverRequest } from './contracts.js';
+
+export interface ProseChunk {
+  text: string;
+  context: string;
+  morning: string | null;
+  inferredYear: boolean;
+}
+
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+function headerDate(header: string, input: HandoverRequest): { morning: string | null; inferredYear: boolean } {
+  // Prefer the explicitly labelled morning end of a shift, never the night date.
+  const morningPart = /morning\s+(.+)/i.exec(header)?.[1];
+  const end = morningPart ?? header;
+  const iso = end.match(/\b\d{4}-\d{2}-\d{2}\b/g);
+  if (iso?.length === 1 && iso[0] && validDate(iso[0])) return { morning: iso[0], inferredYear: false };
+  if (!morningPart) return { morning: null, inferredYear: false };
+  const named = /(?:\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+)?(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?/i.exec(end);
+  if (!named) return { morning: null, inferredYear: false };
+  const month = months.indexOf((named[2] ?? '').slice(0, 3).toLowerCase()) + 1;
+  const years = new Set(input.events.map(event => event.timestamp.slice(0, 4)));
+  if (years.size === 0) years.add(input.morningDate.slice(0, 4));
+  const year = named[3] ?? (years.size === 1 ? [...years][0] : undefined);
+  if (!year || !month) return { morning: null, inferredYear: false };
+  const date = `${year}-${String(month).padStart(2, '0')}-${(named[1] ?? '').padStart(2, '0')}`;
+  if (!validDate(date)) return { morning: null, inferredYear: false };
+  const weekday = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.exec(end)?.[1];
+  if (weekday && new Date(`${date}T00:00:00Z`).toUTCString().slice(0, 3).toLowerCase() !== weekday.toLowerCase()) {
+    return { morning: null, inferredYear: false };
+  }
+  return { morning: date, inferredYear: !named[3] };
+}
+
+export function proseChunks(input: HandoverRequest): ProseChunk[] {
+  const chunks: ProseChunk[] = [];
+  let context = 'Undated prose';
+  let date: { morning: string | null; inferredYear: boolean } = { morning: null, inferredYear: false };
+  let paragraph: string[] = [];
+  const flush = () => {
+    const text = paragraph.join('\n');
+    if (text.trim()) chunks.push({ text, context, ...date });
+    paragraph = [];
+  };
+  for (const line of input.proseText.split('\n')) {
+    if (/^#{1,6}\s/.test(line)) {
+      flush();
+      context = line.replace(/\r$/, '');
+      date = headerDate(context, input);
+    } else if (!line.trim() || /^\s*---+\s*$/.test(line)) {
+      flush();
+    } else {
+      if (/^\s*[-*]\s/.test(line)) flush();
+      paragraph.push(line);
+    }
+  }
+  flush();
+  return chunks;
+}
