@@ -5,6 +5,12 @@ Include a simple browser view to select a morning and inspect the evidence behin
 
 Start with [BRIEF.md](BRIEF.md). Allow about two hours of focused work.
 
+## Current qualification and handoff
+
+Latest Q02 verdict: **FAIL**. Fresh typecheck, lint, build and all 85 regression tests passed, but unseen variants still produced two unsafe repair closures and inappropriate urgency for negated/historical hazards. These findings remain unresolved. Active-runtime and deployed-revision parity were not established. This is a bounded assessment implementation, not a claim of general semantic correctness or production acceptance.
+
+See [DECISIONS.md](DECISIONS.md), the [Q02 acceptance matrix and reproductions](docs/VOUCH-HANDOVER-Q02-FINAL-UAT-DEBRIEF.md), and the [Phase 2 conversation record](docs/AI-CONVERSATION-EXECUTION-PHASE-02.md). Commander has ended development and owns assessment submission.
+
 The sample inputs are:
 
 - [data/events.json](data/events.json) — structured front-desk events.
@@ -48,7 +54,7 @@ Tests exercise the compiled application through Vitest's native module runner. B
 
 ## Deploy
 
-`render.yaml` describes one free Node web service. Build with `npm ci && npm run build`, start with `npm start`, and use `/health` for readiness. The server respects `PORT` and binds to `0.0.0.0`. Build tooling must be installed during the build. No persistent disk is used. A public-repository Render service requires manual deployment when the source changes. Live verification and remaining limitations are recorded in DECISIONS.md.
+`render.yaml` describes one free Node web service. Build with `npm ci && npm run build`, start with `npm start`, and use `/health` for readiness. The server respects `PORT` and binds to `0.0.0.0`. Build tooling must be installed during the build. No persistent disk is used. Deployment triggers depend on the service's Git integration, linked branch and Auto-Deploy setting; pushing or merging to the linked branch can trigger deployment. Q02 did not verify the live revision. Historical live verification and remaining limitations are recorded in DECISIONS.md.
 
 Generate a request from the provided assessment fixtures, then call the deployed API with a cold-start allowance.
 
