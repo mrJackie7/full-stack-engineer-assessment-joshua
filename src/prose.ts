@@ -7,6 +7,7 @@ export interface ProseChunk {
   morning: string | null;
   inferredYear: boolean;
   timestamp?: string;
+  uncertainTime?: boolean;
 }
 
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -50,8 +51,25 @@ export function proseChunks(input: HandoverRequest): ProseChunk[] {
   const flush = () => {
     const text = paragraph.join('\n');
     if (text.trim()) {
-      const timestamp = /^\s*(?:[-*]\s*)?\[?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))\]?\s/.exec(text)?.[1];
-      chunks.push({ text, context, ...date, ...(timestamp && validTimestamp(timestamp) ? { timestamp } : {}) });
+      let timestamp = /^\s*(?:[-*]\s*)?\[?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))\]?\s/.exec(text)?.[1];
+      const clock = /^\s*(?:[-*]\s*)?\[?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?\]?(?=\s|[—–-])/iu.exec(text);
+      const rawHour = Number(clock?.[1]);
+      const meridian = clock?.[4]?.toLowerCase();
+      const validClock = clock !== null && Number(clock[2]) < 60 && Number(clock[3] ?? '0') < 60
+        && (meridian ? rawHour >= 1 && rawHour <= 12 : rawHour < 24);
+      const hour = meridian ? rawHour % 12 + (meridian === 'pm' ? 12 : 0) : rawHour;
+      if (!timestamp && clock && validClock && date.morning) {
+        // In a night-to-morning header, 23:xx belongs to the preceding night.
+        // Other clock times belong to the labelled morning, including late observations.
+        const day = hour === 23
+          ? new Date(Date.parse(`${date.morning}T00:00:00Z`) - 86400000).toISOString().slice(0, 10)
+          : date.morning;
+        timestamp = `${day}T${String(hour).padStart(2, '0')}:${clock[2]}:${clock[3] ?? '00'}${input.hotel.timezone}`;
+      }
+      // Split only at a sentence/clause boundary with a new explicit room subject.
+      // Each resulting excerpt remains a verbatim contiguous substring.
+      const excerpts = text.split(/(?<=[.!?;])\s+(?=room\s*\d{2,5}\b)/iu);
+      for (const excerpt of excerpts) chunks.push({ text: excerpt, context, ...date, ...(clock && !validClock ? { uncertainTime: true } : {}), ...(timestamp && validTimestamp(timestamp) ? { timestamp } : {}) });
     }
     paragraph = [];
   };
@@ -77,7 +95,7 @@ export function proseChunks(input: HandoverRequest): ProseChunk[] {
     } else if (!line.trim() || /^\s*---+\s*$/.test(line)) {
       flush();
     } else {
-      if (/^\s*[-*]\s/.test(line)) flush();
+      if (/^\s*(?:[-*]\s|\[?\d{1,2}:\d{2})/.test(line)) flush();
       paragraph.push(line);
     }
   }

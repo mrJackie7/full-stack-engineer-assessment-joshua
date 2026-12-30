@@ -80,7 +80,7 @@ function reconcile(input: HandoverRequest): Handover {
       warnings.add(`[${ref}] Prose header omits a year. Year was taken from the unique event year or requested year. Confirm the original context.`);
       yearContexts.add(chunk.context);
     }
-    ingest(ref, { text: chunk.text, origin: 'prose', context: chunk.context, ...(chunk.timestamp ? { timestamp: chunk.timestamp } : {}) }, earliest, latest, !chunk.morning && !chunk.timestamp);
+    ingest(ref, { text: chunk.text, origin: 'prose', context: chunk.context, ...(chunk.timestamp ? { timestamp: chunk.timestamp } : {}) }, earliest, latest, chunk.uncertainTime === true || (!chunk.morning && !chunk.timestamp));
   });
 
   records.sort((a, b) => a.latest - b.latest || a.earliest - b.earliest || a.ref.localeCompare(b.ref, 'en', { numeric: true }));
