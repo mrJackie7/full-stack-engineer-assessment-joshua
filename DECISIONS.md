@@ -45,3 +45,11 @@ Hour 3 would qualify additional multilingual, negated, conditional and multi-inc
 An authenticated Render dashboard is available. The public repository has been selected, Node configured, build/start commands set, and the $0/month Free plan verified. An initial automated review rejected selecting Free because the form still displayed its default paid selection. A fresh screenshot identified the actual $0 control, and selecting it was accepted. No paid resource was deployed. Source push, live deployment, final tests/build, conversation excerpt and final start/stop record remain pending at this checkpoint.
 
 The next qualification passed 40 tests with `npm test`, including new regressions for incidents embedded in greetings/blockquotes, conditional/negative closure wording and partial passport completion. An authentic pasted conversation excerpt is in docs/AI-CONVERSATION.md. The browser now places review flags in an expandable summary and shows each item's original entry context directly, so priorities appear first and relative dates retain visible provenance. Deployment and final requalification remain pending.
+
+## Prose temporal correction
+
+After implementation commit 7ab0308, code review found that a lone ISO date in a “Night of” header was being treated as its morning, and that subordinate headings discarded their parent shift context. New tests independently specify the next-morning behavior and inherited date context. The parser now derives the following morning from an explicitly labelled night and retains the parent dated header through subordinate headings. `npm run typecheck`, `npm run lint`, and `npm test` passed, with 42 tests across two files. This correction is committed separately to preserve the verification trail.
+
+## Concrete deployment blocker
+
+Submitting the configured $0/month Free service opened Render's Add Card dialog. It states that card verification requires a temporary $1 authorization. The Commander chose to complete verification manually in the existing Chrome window. No card data has been entered by the agent. Service creation/public endpoint verification remains pending until that account gate clears.

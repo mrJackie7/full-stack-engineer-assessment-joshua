@@ -15,7 +15,13 @@ function headerDate(header: string, input: HandoverRequest): { morning: string |
   const morningPart = /morning\s+(.+)/i.exec(header)?.[1];
   const end = morningPart ?? header;
   const iso = end.match(/\b\d{4}-\d{2}-\d{2}\b/g);
-  if (iso?.length === 1 && iso[0] && validDate(iso[0])) return { morning: iso[0], inferredYear: false };
+  if (iso?.length === 1 && iso[0] && validDate(iso[0])) {
+    if (!morningPart && /\bnight\b/i.test(header)) {
+      const nextMorning = new Date(Date.parse(`${iso[0]}T00:00:00Z`) + 86400000).toISOString().split('T')[0] ?? '';
+      return { morning: nextMorning, inferredYear: false };
+    }
+    return { morning: iso[0], inferredYear: false };
+  }
   if (!morningPart) return { morning: null, inferredYear: false };
   const named = /(?:\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s+)?(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?/i.exec(end);
   if (!named) return { morning: null, inferredYear: false };
@@ -36,6 +42,8 @@ function headerDate(header: string, input: HandoverRequest): { morning: string |
 export function proseChunks(input: HandoverRequest): ProseChunk[] {
   const chunks: ProseChunk[] = [];
   let context = 'Undated prose';
+  let dateContext = '';
+  let dateLevel = 0;
   let date: { morning: string | null; inferredYear: boolean } = { morning: null, inferredYear: false };
   let paragraph: string[] = [];
   const flush = () => {
@@ -46,8 +54,22 @@ export function proseChunks(input: HandoverRequest): ProseChunk[] {
   for (const line of input.proseText.split('\n')) {
     if (/^#{1,6}\s/.test(line)) {
       flush();
-      context = line.replace(/\r$/, '');
-      date = headerDate(context, input);
+      const header = line.replace(/\r$/, '');
+      const level = /^#+/.exec(header)?.[0].length ?? 0;
+      const parsed = headerDate(header, input);
+      if (parsed.morning) {
+        date = parsed;
+        dateContext = header;
+        dateLevel = level;
+        context = header;
+      } else if (date.morning && level > dateLevel && !/\bmorning\b|\bnight\b|\d{4}-\d{2}-\d{2}/i.test(header)) {
+        context = `${dateContext}\n${header}`;
+      } else {
+        context = header;
+        date = parsed;
+        dateContext = '';
+        dateLevel = 0;
+      }
     } else if (!line.trim() || /^\s*---+\s*$/.test(line)) {
       flush();
     } else {

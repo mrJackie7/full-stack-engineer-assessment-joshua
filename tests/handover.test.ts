@@ -55,6 +55,17 @@ describe('supplied mornings independently checked against original evidence', ()
 });
 
 describe('temporal envelope and incident identity', () => {
+  it('night-only dated headers refer to the following morning', () => {
+    const output = generateHandover({ ...base, proseText: '## Night of 2026-05-30\n\nRoom 721 aircon failed.' });
+    expect(output.items).toHaveLength(0);
+    expect(output.coverage[0]?.disposition).toBe('excluded');
+  });
+  it('inherits a dated shift through subordinate headings', () => {
+    const output = generateHandover({ ...base, proseText: '## Morning 2026-05-30\n\n### Maintenance\n\nRoom 721 aircon failed.' });
+    expect(output.items[0]?.state).toBe('new_tonight');
+    expect(output.sources['prose:1']?.context).toContain('Morning 2026-05-30');
+    expect(output.warnings).toHaveLength(0);
+  });
   it('includes exact cutoff and excludes one millisecond later', () => {
     const output = generateHandover({ ...base, events: [event({ id: 'cutoff', timestamp: '2026-05-30T07:00:00+08:00' }), event({ id: 'after', timestamp: '2026-05-30T07:00:00.001+08:00' })] });
     expect(output.items[0]?.refs).toEqual(['event:cutoff']);
